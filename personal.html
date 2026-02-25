@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Magical World of Unicorns</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #feca57;
+            --bg-gradient: linear-gradient(135deg, #f3e7e9 0%, #e3eeff 99%, #e3eeff 100%);
+            --card-bg: rgba(255, 255, 255, 0.8);
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; /* Fun font */
+            background: var(--bg-gradient);
+            color: #5f27cd;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><text y="20" font-size="20">✨</text></svg>'), auto;
+        }
+
+        /* Container */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* Header */
+        header {
+            padding: 50px 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: -webkit-linear-gradient(45deg, #ff9ff3, #feca57, #54a0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(100, 100, 255, 0.15);
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Interactive Section: Name Generator */
+        input[type="text"] {
+            padding: 15px;
+            border-radius: 30px;
+            border: 2px solid #ff9ff3;
+            width: 70%;
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff9ff3, #54a0ff);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 30px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 159, 243, 0.4);
+        }
+
+        #unicornNameResult {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 20px;
+            color: #ff6b6b;
+            min-height: 1.5em;
+        }
+
+        /* Interactive Section: Feeder */
+        .unicorn-avatar {
+            font-size: 8rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+            display: inline-block;
+        }
+
+        .unicorn-avatar:active {
+            transform: scale(0.9);
+        }
+
+        .bounce {
+            animation: bounce 0.5s;
+        }
+
+        /* Sparkle Effect */
+        .sparkle {
+            position: absolute;
+            pointer-events: none;
+            animation: fadeOut 1s forwards;
+            font-size: 20px;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+
+        /* Facts List */
+        ul {
+            text-align: left;
+            list-style: none;
+            padding: 0;
+        }
+        
+        li {
+            padding: 10px;
+            border-bottom: 1px dashed #ccc;
+        }
+        
+        li:before {
+            content: "🦄 ";
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Unicorn Utopia</h1>
+            <p>Where magic happens & sparkles never end!</p>
+        </header>
+
+        <div class="card">
+            <h2>🍎 Feed the Unicorn!</h2>
+            <p>Click the unicorn to give it a magical apple.</p>
+            
+            <div id="unicornAvatar" class="unicorn-avatar" onclick="feedUnicorn()">🦄</div>
+            
+            <h3>Happiness Level: <span id="score">0</span></h3>
+            <p id="feedMessage">The unicorn is hungry...</p>
+        </div>
+
+        <div class="card">
+            <h2>✨ What is your Unicorn Name?</h2>
+            <p>Enter your human name to reveal your true magical identity.</p>
+            <input type="text" id="humanName" placeholder="Enter your name...">
+            <button onclick="generateName()">Reveal Magic Name</button>
+            <div id="unicornNameResult"></div>
+        </div>
+
+        <div class="card">
+            <h2>📜 Ancient Unicorn Facts</h2>
+            <ul>
+                <li>A baby unicorn is called a "sparkle-foal".</li>
+                <li>Unicorns purify water with their horns (alicorns).</li>
+                <li>They love eating rainbows and stardust.</li>
+                <li>A group of unicorns is called a "blessing".</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. Sparkle Cursor Effect ---
+        document.addEventListener('mousemove', function(e) {
+            if (Math.random() > 0.85) { // Only create sparkles sometimes
+                createSparkle(e.pageX, e.pageY);
+            }
+        });
+
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            sparkle.innerHTML = ['✨', '⭐', '🌟'][Math.floor(Math.random() * 3)];
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            sparkle.style.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+            document.body.appendChild(sparkle);
+
+            setTimeout(() => {
+                sparkle.remove();
+            }, 1000);
+        }
+
+        // --- 2. Feed the Unicorn Logic ---
+        let happiness = 0;
+        const messages = [
+            "Yum!", "Delicious!", "More please!", "So magical!", "I love apples!"
+        ];
+
+        function feedUnicorn() {
+            happiness++;
+            document.getElementById('score').innerText = happiness;
+            
+            // Random message
+            const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+            document.getElementById('feedMessage').innerText = randomMsg;
+
+            // Bounce animation
+            const unicorn = document.getElementById('unicornAvatar');
+            unicorn.classList.remove('bounce');
+            void unicorn.offsetWidth; // Trigger reflow to restart animation
+            unicorn.classList.add('bounce');
+
+            // Burst of sparkles at click location
+            // We simulate a click event's coordinates roughly centered on the element
+            const rect = unicorn.getBoundingClientRect();
+            for(let i=0; i<5; i++) {
+                createSparkle(
+                    rect.left + rect.width/2 + (Math.random() * 50 - 25), 
+                    rect.top + window.scrollY + rect.height/2 + (Math.random() * 50 - 25)
+                );
+            }
+        }
+
+        // --- 3. Name Generator Logic ---
+        function generateName() {
+            const humanName = document.getElementById('humanName').value;
+            
+            if (!humanName) {
+                document.getElementById('unicornNameResult').innerText = "Please enter a name first!";
+                return;
+            }
+
+            const firstNames = ["Twinkle", "Stardust", "Moonbeam", "Sparkle", "Glimmer", "Rainbow", "Crystal", "Lavender"];
+            const lastNames = ["Hoof", "Horn", "Dancer", "Chaser", "Dreamer", "Wish", "Cloud", "Flower"];
+
+            // Simple hash function to get consistent result for the same name
+            let hash = 0;
+            for (let i = 0; i < humanName.length; i++) {
+                hash = humanName.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            
+            const firstIndex = Math.abs(hash) % firstNames.length;
+            const lastIndex = Math.abs(hash * 2) % lastNames.length;
+
+            const unicornName = `${firstNames[firstIndex]} ${lastNames[lastIndex]}`;
+            
+            document.getElementById('unicornNameResult').innerText = `Your Unicorn Name is: ${unicornName}!`;
+            document.getElementById('unicornNameResult').style.animation = "bounce 0.5s";
+        }
+    </script>
+</body>
+</html>
